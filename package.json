@@ -1,0 +1,27 @@
+{
+  "name": "become-an-fde",
+  "version": "1.0.0",
+  "description": "BECOME AN FDE \u2013 The MNC Mission: browser-based 3D multiplayer game",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js --min=1",
+    "test": "node tests/socket-test.js"
+  },
+  "keywords": [],
+  "author": "Aleena Binu Palatty and Joswin Saji",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

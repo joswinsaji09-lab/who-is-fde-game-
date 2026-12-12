@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1f3b" />
+  <title>BECOME AN FDE – The MNC Mission</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <!-- 3D game canvas lives behind everything -->
+  <div id="game-root"></div>
+
+  <!-- ============ WELCOME ============ -->
+  <section id="screen-welcome" class="screen active">
+    <div class="welcome-bg"></div>
+    <div class="card welcome-card">
+      <div class="badge">AI BOOTCAMP · THE MNC MISSION</div>
+      <h1 class="title">BECOME <span>AN FDE</span></h1>
+      <p class="subtitle">You are newly hired <b>Forward Deployed Engineers</b> at a big multinational company.
+        A major client is in trouble: customer data is not syncing, the AI gives wrong results, the dashboard is down and
+        the systems can't talk to each other.</p>
+      <ul class="mission-points">
+        <li>🏢 Explore the 3D office – play on your own or form teams</li>
+        <li>🧩 Solve 5 technical missions in 5 departments</li>
+        <li>🚀 Reach the Command Centre and deploy – earn points, top the leaderboard</li>
+        <li>⏱️ You have <b>5 minutes</b>. A wrong answer locks that mission for 5 seconds!</li>
+      </ul>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-create">Create Room</button>
+        <button class="btn secondary" id="btn-join">Join Room</button>
+      </div>
+      <p class="hint">3–6 players · each player uses their own phone or laptop</p>
+    </div>
+  </section>
+
+  <!-- ============ PLAYER SETUP ============ -->
+  <section id="screen-setup" class="screen">
+    <div class="card setup-card">
+      <button class="back" data-back="welcome">← Back</button>
+      <h2 id="setup-title">Create your engineer</h2>
+      <div class="setup-grid">
+        <div class="preview-wrap">
+          <canvas id="avatar-preview" width="320" height="320"></canvas>
+        </div>
+        <div class="setup-form">
+          <label>Your name
+            <input id="inp-name" maxlength="14" placeholder="e.g. Aleena" autocomplete="off" />
+          </label>
+          <label id="code-label">Room code
+            <input id="inp-code" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase" />
+          </label>
+          <div class="pick-title">Colour</div>
+          <div id="pick-color" class="pick-row"></div>
+          <div class="pick-title">Accessory</div>
+          <div id="pick-acc" class="pick-row"></div>
+          <button class="btn primary wide" id="btn-setup-go">Continue</button>
+          <p class="error" id="setup-error"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WAITING LOBBY ============ -->
+  <section id="screen-lobby" class="screen">
+    <div class="card lobby-card">
+      <button class="back" id="btn-leave">← Leave</button>
+      <h2>Waiting Lobby</h2>
+      <div class="lobby-grid">
+        <div class="join-box">
+          <div class="code-label">ROOM CODE</div>
+          <div class="room-code" id="lobby-code">----</div>
+          <img id="lobby-qr" alt="QR code to join" />
+          <div class="join-url" id="lobby-url"></div>
+          <p class="hint" id="lobby-url-hint"></p>
+        </div>
+        <div class="players-box">
+          <div class="mode-box">
+            <div class="pick-title">Game mode</div>
+            <div class="mode-row" id="mode-row">
+              <button class="mode-btn" data-mode="solo"><b>🏃 Every player for themselves</b><small>Each player solves their own missions. Fastest wins.</small></button>
+              <button class="mode-btn" data-mode="teams"><b>👥 Teams</b><small>Team 1, 2 and 3 share their missions. Fastest team wins.</small></button>
+            </div>
+            <div class="team-row hidden" id="team-row">
+              <span>Your team:</span>
+              <button class="team-btn" data-team="1">Team 1</button>
+              <button class="team-btn" data-team="2">Team 2</button>
+              <button class="team-btn" data-team="3">Team 3</button>
+            </div>
+          </div>
+          <div class="players-head"><span>Engineers</span><span id="lobby-count">0/6</span></div>
+          <ul id="lobby-players"></ul>
+          <button class="btn primary wide" id="btn-start">Start Game</button>
+          <p class="hint" id="lobby-status"></p>
+          <p class="error" id="lobby-error"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IN-GAME HUD ============ -->
+  <section id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="timer" id="hud-timer">3:00</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="hud-mission">Mission 1</span><span id="hud-progress-text">0/6</span></div>
+        <div class="progress"><div class="progress-fill" id="hud-progress"></div></div>
+      </div>
+    </div>
+    <div class="hud-objective" id="hud-objective"></div>
+    <div class="hud-players" id="hud-players"></div>
+    <canvas id="minimap" width="220" height="140"></canvas>
+    <button id="btn-help" title="How to play">i</button>
+    <div class="prompt hidden" id="hud-prompt"></div>
+    <div id="toasts"></div>
+    <div class="controls-help" id="controls-help">WASD move · Mouse drag / click to look · E interact · Space jump · 1-4 emotes</div>
+
+    <!-- mobile controls -->
+    <div id="joystick" class="mobile-only"><div id="joystick-knob"></div></div>
+    <button id="btn-interact" class="mobile-only">USE</button>
+    <button id="btn-jump" class="mobile-only">⤒</button>
+    <div class="emote-bar">
+      <button data-emote="👋">👋</button><button data-emote="👍">👍</button><button data-emote="❓">❓</button><button data-emote="🏃">🏃</button>
+    </div>
+  </section>
+
+  <!-- ============ BRIEFING / HOW TO PLAY ============ -->
+  <div id="briefing" class="hidden">
+    <div class="brief-card">
+      <div class="brief-top">
+        <div>
+          <div class="task-kicker" id="brief-mode">EVERY PLAYER FOR THEMSELVES</div>
+          <h3>How to play</h3>
+        </div>
+        <div class="brief-count" id="brief-count">15</div>
+      </div>
+      <p class="brief-goal" id="brief-goal">Solve the 5 missions in order, then reach the Command Centre and press DEPLOY SOLUTION. Fastest wins!</p>
+      <div class="legend">
+        <div class="lg"><span class="mk active">!</span><div><b>Your next mission</b><small>Pink ring + “!” – walk into the ring and press E / USE</small></div></div>
+        <div class="lg"><span class="mk locked">🔒</span><div><b>Locked mission</b><small>Finish the earlier missions first</small></div></div>
+        <div class="lg"><span class="mk done">✓</span><div><b>Mission done</b><small>Green ring – solved</small></div></div>
+        <div class="lg"><span class="mk active">🚀</span><div><b>Deploy console</b><small>In the Command Centre – the final step</small></div></div>
+        <div class="lg"><span class="mk field"></span><div><b>Red force field</b><small>Command Centre stays closed until you restore the server (Mission 5)</small></div></div>
+        <div class="lg"><span class="mk map"><i></i></span><div><b>Mini-map</b><small>Pink circle = where to go next · dots = players</small></div></div>
+        <div class="lg"><span class="mk tag">you</span><div><b>Your character</b><small>Pink name tag says “(you)”</small></div></div>
+        <div class="lg"><span class="mk lb">🏆</span><div><b>Leaderboard</b><small>Rank by points · missions x/6 · 🏁 = deployed</small></div></div>
+        <div class="lg"><span class="mk wrong">⏳</span><div><b>Wrong answer</b><small>That mission locks for 5 seconds and costs 20 points</small></div></div>
+      </div>
+      <div class="points-box">
+        <b>⭐ Points</b>
+        <span>Mission solved <em>+100</em></span>
+        <span>First to solve it <em>+50</em></span>
+        <span>Deploy <em>+200</em></span>
+        <span>Every second left <em>+1</em></span>
+        <span>Wrong answer <em class="neg">−20</em></span>
+        <small>Most points wins!</small>
+      </div>
+      <div class="brief-controls" id="brief-controls"></div>
+      <div class="btn-row"><button class="btn primary" id="brief-close">Got it!</button></div>
+      <p class="hint" id="brief-hint">The clock starts for everyone when the countdown ends.</p>
+    </div>
+  </div>
+
+  <!-- ============ TASK PANEL ============ -->
+  <div id="task-overlay" class="hidden">
+    <div class="task-panel">
+      <div class="task-head">
+        <div>
+          <div class="task-kicker" id="task-kicker">MISSION 1</div>
+          <h3 id="task-title">Title</h3>
+        </div>
+        <button class="close" id="task-close">✕</button>
+      </div>
+      <div id="task-body"></div>
+      <div class="task-foot">
+        <span class="task-feedback" id="task-feedback"></span>
+        <button class="btn primary" id="task-submit">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result-overlay" class="hidden">
+    <div class="result-card" id="result-card">
+      <div class="result-icon" id="result-icon">🚀</div>
+      <h2 id="result-title">MISSION SUCCESSFUL!</h2>
+      <p id="result-text"></p>
+      <ul id="result-list"></ul>
+      <div class="btn-row" id="result-watch-row"><button class="btn secondary" id="btn-watch">Keep watching</button></div>
+      <div class="btn-row" id="result-final-row">
+        <button class="btn primary" id="btn-again">Play Again</button>
+        <button class="btn secondary" id="btn-home">Main Menu</button>
+      </div>
+      <p class="hint" id="result-hint"></p>
+    </div>
+  </div>
+
+  <div id="confetti"></div>
+  <div id="loading" class="hidden">Loading the office…</div>
+
+  <!-- If the game files can't load (page opened without the Node server), say so instead of doing nothing. -->
+  <div id="server-missing" class="hidden" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:100;background:#e0294f;color:#fff;padding:14px 16px;border-radius:14px;font:700 15px/1.4 system-ui,sans-serif;text-align:center">
+    ⚠️ The game server is not running behind this page, so the buttons can't work.<br>
+    Start it with <code>npm start</code> and open <code>http://localhost:3000</code>, or use your Render link. Vercel, Netlify, Live Server and double-clicking index.html will not work.
+  </div>
+  <script>
+    setTimeout(function () {
+      if (!window.__fdeLoaded || typeof io === 'undefined') document.getElementById('server-missing').classList.remove('hidden');
+    }, 4000);
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
